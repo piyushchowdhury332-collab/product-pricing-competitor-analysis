@@ -182,10 +182,16 @@ def touch_session(session_id):
     if not session_id:
         return False
 
+    valid_after = (
+        datetime.now(timezone.utc) - timedelta(hours=SESSION_TIMEOUT_HOURS)
+    ).isoformat(timespec="seconds")
     with connect() as conn:
         cursor = conn.execute(
-            "UPDATE sessions SET last_seen = ? WHERE session_id = ?",
-            (now(), session_id),
+            """
+            UPDATE sessions SET last_seen = ?
+            WHERE session_id = ? AND created_at >= ?
+            """,
+            (now(), session_id, valid_after),
         )
     return cursor.rowcount == 1
 

@@ -12,12 +12,15 @@ st.caption(
 
 stats = get_stats()
 
-metric_columns = st.columns(5)
-metric_columns[0].metric("Registered Accounts", f"{stats['registered_users']:,}")
-metric_columns[1].metric("Unique Visitors", f"{stats['unique_visitors']:,}")
-metric_columns[2].metric("Portal Visits", f"{stats['portal_visits']:,}")
-metric_columns[3].metric("Active Sessions", f"{stats['active_sessions']:,}")
-metric_columns[4].metric("Visits in 7 Days", f"{stats['visits_last_7_days']:,}")
+first_row = st.columns(3)
+first_row[0].metric("Registered Accounts", f"{stats['registered_users']:,}")
+first_row[1].metric("Unique Visitors", f"{stats['unique_visitors']:,}")
+first_row[2].metric("Portal Visits", f"{stats['portal_visits']:,}")
+
+second_row = st.columns(3)
+second_row[0].metric("Active Sessions", f"{stats['active_sessions']:,}")
+second_row[1].metric("Visits Today", f"{stats['visits_today']:,}")
+second_row[2].metric("Visits in 7 Days", f"{stats['visits_last_7_days']:,}")
 
 st.caption(
     "Visitor metrics are based on registered accounts. A portal visit is counted "

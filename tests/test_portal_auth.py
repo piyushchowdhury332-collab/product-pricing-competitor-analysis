@@ -90,6 +90,16 @@ class PortalAuthTests(unittest.TestCase):
     def test_session_expires_after_maximum_lifetime(self):
         user = self.create_user()
         session_id = portal_auth.start_session(user["id"])
+        expired_at = (
+            datetime.now(timezone.utc) - timedelta(hours=13)
+        ).isoformat(timespec="seconds")
+        with portal_auth.connect() as conn:
+            conn.execute(
+                "UPDATE sessions SET created_at = ? WHERE session_id = ?",
+                (expired_at, session_id),
+            )
+        self.assertFalse(portal_auth.touch_session(session_id))
+
         session_state = {
             "user_id": user["id"],
             "username": user["username"],
