@@ -161,7 +161,7 @@ def start_session(user_id):
     ).isoformat(timespec="seconds")
 
     with connect() as conn:
-        conn.execute("DELETE FROM sessions WHERE last_seen < ?", (stale_before,))
+        conn.execute("DELETE FROM sessions WHERE created_at < ?", (stale_before,))
         conn.execute(
             """
             INSERT INTO sessions (session_id, user_id, created_at, last_seen)
@@ -215,7 +215,7 @@ def is_authenticated():
             """
             UPDATE sessions
             SET last_seen = ?
-            WHERE session_id = ? AND user_id = ? AND last_seen >= ?
+            WHERE session_id = ? AND user_id = ? AND created_at >= ?
             """,
             (timestamp, session_id, user_id, valid_after),
         )

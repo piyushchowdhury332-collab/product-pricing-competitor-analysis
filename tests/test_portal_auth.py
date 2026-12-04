@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -83,6 +84,28 @@ class PortalAuthTests(unittest.TestCase):
             self.assertTrue(portal_auth.is_authenticated())
 
             portal_auth.end_session(session_id)
+            self.assertFalse(portal_auth.is_authenticated())
+            self.assertNotIn("user_id", session_state)
+
+    def test_session_expires_after_maximum_lifetime(self):
+        user = self.create_user()
+        session_id = portal_auth.start_session(user["id"])
+        session_state = {
+            "user_id": user["id"],
+            "username": user["username"],
+            "session_id": session_id,
+        }
+        expired_at = (
+            datetime.now(timezone.utc) - timedelta(hours=13)
+        ).isoformat(timespec="seconds")
+
+        with portal_auth.connect() as conn:
+            conn.execute(
+                "UPDATE sessions SET created_at = ? WHERE session_id = ?",
+                (expired_at, session_id),
+            )
+
+        with patch.object(portal_auth.st, "session_state", session_state):
             self.assertFalse(portal_auth.is_authenticated())
             self.assertNotIn("user_id", session_state)
 

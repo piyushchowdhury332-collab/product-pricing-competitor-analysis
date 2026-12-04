@@ -47,7 +47,7 @@ The portal stores accounts and session history in a local SQLite database named 
 - Unique visitors counts distinct registered accounts that have logged in. It does not verify distinct real-world people.
 - Active sessions are sessions with activity in the last 3 minutes.
 - Daily and 7-day visit metrics use UTC.
-- Sessions expire after 12 hours of inactivity.
+- Sessions have a maximum lifetime of 12 hours from login. The portal heartbeat keeps an open browser session visible in the active-session metric.
 
 For a custom database location, set \`PORTAL_DB_PATH\` before launching Streamlit. Example:
 
