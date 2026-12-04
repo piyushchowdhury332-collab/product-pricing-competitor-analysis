@@ -12,7 +12,9 @@ init_db()
 if is_authenticated():
     @st.fragment(run_every="60s")
     def heartbeat():
-        touch_session(st.session_state.get("session_id"))
+        if not touch_session(st.session_state.get("session_id")):
+            logout()
+            st.rerun()
 
     heartbeat()
 
