@@ -193,6 +193,11 @@ def touch_session(session_id):
             """,
             (now(), session_id, valid_after),
         )
+        if cursor.rowcount == 0:
+            conn.execute(
+                "DELETE FROM sessions WHERE session_id = ? AND created_at < ?",
+                (session_id, valid_after),
+            )
     return cursor.rowcount == 1
 
 
@@ -228,6 +233,7 @@ def is_authenticated():
         authenticated = cursor.rowcount == 1
 
     if not authenticated:
+        end_session(session_id)
         for key in ("user_id", "username", "session_id"):
             st.session_state.pop(key, None)
 
@@ -274,9 +280,15 @@ def get_stats():
         portal_visits = conn.execute(
             "SELECT COUNT(*) FROM visits"
         ).fetchone()[0]
+        session_lifetime_cutoff = (
+            current - timedelta(hours=SESSION_TIMEOUT_HOURS)
+        ).isoformat(timespec="seconds")
         active_sessions = conn.execute(
-            "SELECT COUNT(*) FROM sessions WHERE last_seen >= ?",
-            (active_cutoff,),
+            """
+            SELECT COUNT(*) FROM sessions
+            WHERE last_seen >= ? AND created_at >= ?
+            """,
+            (active_cutoff, session_lifetime_cutoff),
         ).fetchone()[0]
         visits_today = conn.execute(
             "SELECT COUNT(*) FROM visits WHERE visited_at >= ?",

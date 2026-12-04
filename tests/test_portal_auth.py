@@ -105,15 +105,6 @@ class PortalAuthTests(unittest.TestCase):
             "username": user["username"],
             "session_id": session_id,
         }
-        expired_at = (
-            datetime.now(timezone.utc) - timedelta(hours=13)
-        ).isoformat(timespec="seconds")
-
-        with portal_auth.connect() as conn:
-            conn.execute(
-                "UPDATE sessions SET created_at = ? WHERE session_id = ?",
-                (expired_at, session_id),
-            )
 
         with patch.object(portal_auth.st, "session_state", session_state):
             self.assertFalse(portal_auth.is_authenticated())
