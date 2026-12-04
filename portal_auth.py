@@ -106,6 +106,20 @@ def register_user(username, email, password):
 
     try:
         with connect() as conn:
+            # Serialize the duplicate check and insert so concurrent signups
+            # cannot create usernames that differ only by letter case.
+            conn.execute("BEGIN IMMEDIATE")
+            duplicate = conn.execute(
+                """
+                SELECT 1 FROM users
+                WHERE username = ? COLLATE NOCASE OR email = ?
+                LIMIT 1
+                """,
+                (username, email),
+            ).fetchone()
+            if duplicate:
+                return False, "That username or email is already registered."
+
             conn.execute(
                 """
                 INSERT INTO users

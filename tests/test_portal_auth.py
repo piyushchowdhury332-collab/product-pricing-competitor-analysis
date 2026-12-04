@@ -62,6 +62,30 @@ class PortalAuthTests(unittest.TestCase):
         )
         self.assertFalse(ok)
 
+        # Username lookup is case-insensitive, so registration must be too.
+        ok, _ = portal_auth.register_user(
+            "test_user",
+            "different@example.com",
+            "StrongPass123",
+        )
+        self.assertFalse(ok)
+
+    def test_session_must_exist_in_database(self):
+        user = self.create_user()
+        session_id = portal_auth.start_session(user["id"])
+        session_state = {
+            "user_id": user["id"],
+            "username": user["username"],
+            "session_id": session_id,
+        }
+
+        with patch.object(portal_auth.st, "session_state", session_state):
+            self.assertTrue(portal_auth.is_authenticated())
+
+            portal_auth.end_session(session_id)
+            self.assertFalse(portal_auth.is_authenticated())
+            self.assertNotIn("user_id", session_state)
+
     def test_visit_and_session_metrics(self):
         user = self.create_user()
         first_session = portal_auth.start_session(user["id"])
